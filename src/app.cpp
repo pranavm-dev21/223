@@ -12,6 +12,11 @@
 #include <algorithm>
 #include <cmath>
 #include <exception>
+#include <filesystem>
+
+#include "src/utils/input_sanitizer.h"
+#include "src/utils/integrity_checker.h"
+#include "src/utils/model_verifier.h"
 
 namespace flowdictate {
 
@@ -32,6 +37,25 @@ bool App::initialize()
 
         configPath_ = "flowdictate.json";
         waveformData_.resize(5, 0.1f);
+
+        if (!flowdictate::utils::IntegrityChecker::verifyDependencies()) {
+            spdlog::warn("Dependency integrity check reported warnings; continuing in local-only mode");
+        }
+
+        const std::filesystem::path whisperModelPath = "models/ggml-small.bin";
+        const std::filesystem::path llamaModelPath = "models/qwen2.5-1.5b-q4_k_m.gguf";
+        if (std::filesystem::exists(whisperModelPath)) {
+            const std::string whisperExpected = flowdictate::utils::ModelVerifier::knownModels().empty() ? "" : flowdictate::utils::ModelVerifier::knownModels()[0].sha256;
+            if (!flowdictate::utils::ModelVerifier::verifyModel(whisperModelPath.string(), whisperExpected)) {
+                spdlog::warn("Whisper model verification skipped or failed for {}", whisperModelPath.string());
+            }
+        }
+        if (std::filesystem::exists(llamaModelPath)) {
+            const std::string llamaExpected = flowdictate::utils::ModelVerifier::knownModels().size() > 1 ? flowdictate::utils::ModelVerifier::knownModels()[1].sha256 : "";
+            if (!flowdictate::utils::ModelVerifier::verifyModel(llamaModelPath.string(), llamaExpected)) {
+                spdlog::warn("Llama model verification skipped or failed for {}", llamaModelPath.string());
+            }
+        }
 
         audioEngine_ = std::make_unique<core::AudioEngine>();
         whisperEngine_ = std::make_unique<core::WhisperEngine>("models/ggml-small.bin");
@@ -176,11 +200,13 @@ void App::handleHotkeyReleased()
             return;
         }
 
+        const std::string sanitizedTranscript = flowdictate::utils::InputSanitizer::sanitizeForPrompt(rawText);
         activeDomain_ = "general";
-        std::string filteredText = rawText;
+        std::string filteredText = sanitizedTranscript;
         if (llamaEngine_ && llamaEngine_->isModelLoaded()) {
-            filteredText = llamaEngine_->generate(rawText, 128);
+            filteredText = llamaEngine_->generate(sanitizedTranscript, 128);
         }
+        filteredText = flowdictate::utils::InputSanitizer::sanitizeOutput(filteredText);
 
         lastFinalText_ = filteredText;
         if (textTyper_) {

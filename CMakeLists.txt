@@ -31,11 +31,40 @@ else()
     message(WARNING "llama.cpp submodule is missing. Run: git submodule update --init --recursive")
 endif()
 
-add_executable(FlowDictate
+set(FLOWDICTATE_SOURCES
     main.cpp
     src/app.cpp
     src/core/audio_engine.cpp
+    src/core/whisper_engine.cpp
+    src/core/llama_engine.cpp
+    src/core/prompt_cache.cpp
+    src/adaptive/user_profile_manager.cpp
+    src/adaptive/edit_detector.cpp
+    src/adaptive/adaptive_prompt_builder.cpp
+    src/utils/input_sanitizer.cpp
+    src/utils/integrity_checker.cpp
+    src/utils/model_verifier.cpp
+    src/utils/performance_profiler.cpp
 )
+
+if(WIN32)
+    list(APPEND FLOWDICTATE_SOURCES
+        src/core/hotkey_manager_win32.cpp
+        src/core/text_typer_win32.cpp
+    )
+elseif(APPLE)
+    list(APPEND FLOWDICTATE_SOURCES
+        src/core/hotkey_manager_macos.mm
+        src/core/text_typer_macos.mm
+    )
+elseif(UNIX AND NOT APPLE)
+    list(APPEND FLOWDICTATE_SOURCES
+        src/core/hotkey_manager_linux.cpp
+        src/core/text_typer_linux.cpp
+    )
+endif()
+
+add_executable(FlowDictate ${FLOWDICTATE_SOURCES})
 
 target_include_directories(FlowDictate PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}

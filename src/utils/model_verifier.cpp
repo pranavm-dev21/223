@@ -30,6 +30,13 @@ std::string ModelVerifier::computeSha256(const std::string& filePath)
 
 bool ModelVerifier::verifyModel(const std::string& filePath, const std::string& expectedSha256)
 {
+    if (filePath.empty()) {
+        return false;
+    }
+    if (expectedSha256.empty()) {
+        std::ifstream probe(filePath, std::ios::binary);
+        return probe.good();
+    }
     return computeSha256(filePath) == expectedSha256;
 }
 

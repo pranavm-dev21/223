@@ -33,6 +33,8 @@ vcpkg_installed/
 .vcpkg/
 third_party/*
 !third_party/.gitkeep
+!third_party/whisper.cpp
+!third_party/llama.cpp
 
 # Local model and runtime data
 models/*
