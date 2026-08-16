@@ -1,0 +1,109 @@
+# Build and generated output
+build/
+build-*/
+cmake-build-*/
+out/
+install/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.cmake
+compile_commands.json
+*.ninja*
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.xcodeproj/
+*.xcworkspace/
+
+# IDE/editor files
+.vscode/
+.idea/
+*.code-workspace
+*.user
+*.suo
+*.swp
+*.tmp
+*.orig
+
+# Dependency managers and vendored artifacts
+vcpkg_installed/
+.vcpkg/
+third_party/*
+!third_party/.gitkeep
+
+# Local model and runtime data
+models/*
+!models/.gitkeep
+*.bin
+*.gguf
+*.ggml
+*.safetensors
+*.onnx
+
+# Generated binaries and release artifacts
+auto-generated/
+*.exe
+*.dll
+*.so
+*.dylib
+*.app
+*.msi
+*.zip
+*.tar.gz
+*.pdb
+*.lib
+*.exp
+
+data/*
+!data/.gitkeep
+
+# Databases / user state
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Logs, traces, and cache
+*.log
+*.log.*
+*.tmp
+*.cache
+*.pid
+*.lock
+
+# OS-specific junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Secrets and local environment files
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+*.token
+secret*
+credentials*
+
+# Local toolchain and machine-specific paths
+Qt6_DIR
+CMAKE_PREFIX_PATH
+.vcpkg-root
+
+# Generated Qt/QML resources if created locally
+*.qmlc
+*.jsc
+qmlcache/
+
+# Temporary archives and scratch files
+*.bak
+*.old
+*.rej
+*.partial

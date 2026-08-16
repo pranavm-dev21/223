@@ -1,0 +1,14 @@
+{
+  "name": "flowdictate",
+  "version": "0.1.0",
+  "builtin-baseline": "2025.06.13",
+  "dependencies": [
+    "qtbase",
+    "qtdeclarative",
+    "qttools",
+    "sqlite3",
+    "nlohmann-json",
+    "spdlog",
+    "miniaudio"
+  ]
+}
