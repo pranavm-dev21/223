@@ -33,7 +33,8 @@ AudioEngine::AudioEngine(uint32_t sampleRate, uint32_t channels, uint32_t captur
       ringBufferSeconds_(ringBufferSeconds),
       ringCapacityFrames_(nextPowerOfTwo(sampleRate * ringBufferSeconds)),
       maxRecordingFrames_(sampleRate * kMaxRecordingSeconds),
-      ringBuffer_(std::make_unique<float[]>(ringCapacityFrames_ * channels_))
+      ringBuffer_(std::make_unique<float[]>(ringCapacityFrames_ * channels_)),
+      scratchBuffer_(std::make_unique<float[]>(captureFrames_))
 {
     if (sampleRate_ == 0 || channels_ == 0) {
         throw std::invalid_argument("AudioEngine requires a valid sample rate and channel count.");
@@ -179,7 +180,10 @@ void AudioEngine::processCapturedAudio(const float* input, uint32_t frames)
     rms_.store(currentRms, std::memory_order_release);
 
     if (onAudioData_) {
-        onAudioData_(const_cast<float*>(input), frames);
+        for (uint32_t i = 0; i < frames; ++i) {
+            scratchBuffer_[i] = input[i * channels_];
+        }
+        onAudioData_(scratchBuffer_.get(), frames);
     }
 }
 

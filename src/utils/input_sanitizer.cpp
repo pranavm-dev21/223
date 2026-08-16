@@ -55,6 +55,19 @@ std::string InputSanitizer::sanitizeOutput(const std::string& llmOutput)
     static const std::regex prefixRe("^(Input|Output|Task|Domain|Style):.*?\\n", std::regex::icase);
     sanitized = std::regex_replace(sanitized, prefixRe, "");
 
+    std::string controlCharCleaned;
+    controlCharCleaned.reserve(sanitized.size());
+    for (unsigned char ch : sanitized) {
+        if (ch < 32 && ch != '\n' && ch != '\t' && ch != '\r') {
+            continue;
+        }
+        if (ch >= 127 && ch < 160) {
+            continue;
+        }
+        controlCharCleaned += ch;
+    }
+    sanitized = controlCharCleaned;
+
     sanitized.erase(0, sanitized.find_first_not_of(" \t\n\r"));
     const auto last = sanitized.find_last_not_of(" \t\n\r");
     if (last != std::string::npos) {

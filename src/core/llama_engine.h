@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include "prompt_cache.h"
+
 extern "C" {
 #include "llama.h"
 }
@@ -38,6 +40,8 @@ public:
     void setContextSize(int ctxSize);
     void setBatchSize(int batchSize);
     void setThreads(int threads);
+    
+    void invalidatePromptCache() noexcept { promptCache_.invalidate(); }
 
 private:
     bool initializeSampler();
@@ -57,6 +61,8 @@ private:
     int ctxSize_ = 2048;
     int batchSize_ = 512;
     int threads_ = 8;
+    
+    PromptCache promptCache_;
 };
 
 } // namespace flowdictate::core

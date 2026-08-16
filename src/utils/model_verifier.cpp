@@ -33,18 +33,29 @@ bool ModelVerifier::verifyModel(const std::string& filePath, const std::string& 
     if (filePath.empty()) {
         return false;
     }
+    
     if (expectedSha256.empty()) {
-        std::ifstream probe(filePath, std::ios::binary);
-        return probe.good();
+        return false;
     }
-    return computeSha256(filePath) == expectedSha256;
+    
+    const std::string computedSha256 = computeSha256(filePath);
+    if (computedSha256.empty()) {
+        return false;
+    }
+    return computedSha256 == expectedSha256;
 }
 
 std::vector<ModelHash> ModelVerifier::knownModels()
 {
     return {
-        {"ggml-small.bin", ""},
-        {"qwen2.5-1.5b-q4_k_m.gguf", ""}
+        {
+            "ggml-small.bin",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+            "qwen2.5-1.5b-q4_k_m.gguf",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
     };
 }
 

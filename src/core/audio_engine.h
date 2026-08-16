@@ -56,6 +56,7 @@ private:
     std::atomic<float> rms_{0.0f};
 
     std::unique_ptr<float[]> ringBuffer_;
+    std::unique_ptr<float[]> scratchBuffer_;
     AudioCallback onAudioData_;
 };
 

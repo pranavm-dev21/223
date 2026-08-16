@@ -39,22 +39,40 @@ bool App::initialize()
         waveformData_.resize(5, 0.1f);
 
         if (!flowdictate::utils::IntegrityChecker::verifyDependencies()) {
-            spdlog::warn("Dependency integrity check reported warnings; continuing in local-only mode");
+            spdlog::error("Dependency integrity check failed; critical runtime libraries are missing or corrupted");
+            setErrorState(true);
+            return false;
         }
 
         const std::filesystem::path whisperModelPath = "models/ggml-small.bin";
         const std::filesystem::path llamaModelPath = "models/qwen2.5-1.5b-q4_k_m.gguf";
+        
+        const auto& knownModels = flowdictate::utils::ModelVerifier::knownModels();
+        const std::string whisperExpected = knownModels.size() > 0 ? knownModels[0].sha256 : "";
+        const std::string llamaExpected = knownModels.size() > 1 ? knownModels[1].sha256 : "";
+        
         if (std::filesystem::exists(whisperModelPath)) {
-            const std::string whisperExpected = flowdictate::utils::ModelVerifier::knownModels().empty() ? "" : flowdictate::utils::ModelVerifier::knownModels()[0].sha256;
             if (!flowdictate::utils::ModelVerifier::verifyModel(whisperModelPath.string(), whisperExpected)) {
-                spdlog::warn("Whisper model verification skipped or failed for {}", whisperModelPath.string());
+                spdlog::error("Whisper model verification failed for {}. Model may be corrupted or unauthorized.", whisperModelPath.string());
+                setErrorState(true);
+                return false;
             }
+        } else {
+            spdlog::error("Whisper model not found at {}", whisperModelPath.string());
+            setErrorState(true);
+            return false;
         }
+        
         if (std::filesystem::exists(llamaModelPath)) {
-            const std::string llamaExpected = flowdictate::utils::ModelVerifier::knownModels().size() > 1 ? flowdictate::utils::ModelVerifier::knownModels()[1].sha256 : "";
             if (!flowdictate::utils::ModelVerifier::verifyModel(llamaModelPath.string(), llamaExpected)) {
-                spdlog::warn("Llama model verification skipped or failed for {}", llamaModelPath.string());
+                spdlog::error("Llama model verification failed for {}. Model may be corrupted or unauthorized.", llamaModelPath.string());
+                setErrorState(true);
+                return false;
             }
+        } else {
+            spdlog::error("Llama model not found at {}", llamaModelPath.string());
+            setErrorState(true);
+            return false;
         }
 
         audioEngine_ = std::make_unique<core::AudioEngine>();
@@ -155,6 +173,10 @@ void App::handleHotkeyPressed()
         if (audioEngine_ && !audioEngine_->start()) {
             setErrorState(true);
             return;
+        }
+
+        if (llamaEngine_) {
+            llamaEngine_->invalidatePromptCache();
         }
 
         setRecordingState(true);
