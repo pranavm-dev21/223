@@ -27,10 +27,19 @@ bool PromptCache::tryReusePrefix(const std::string& newPrompt, std::vector<int>&
     }
 
     const std::size_t prefixCount = std::min<std::size_t>(lastTokens_.size(), (commonLen * lastTokens_.size()) / std::max<std::size_t>(1, lastPrompt_.size()));
-    outTokens.insert(outTokens.end(), lastTokens_.begin(), lastTokens_.begin() + static_cast<std::ptrdiff_t>(prefixCount));
+    if (prefixCount > 0) {
+        outTokens.insert(outTokens.end(), lastTokens_.begin(), lastTokens_.begin() + static_cast<std::ptrdiff_t>(prefixCount));
+    }
     cacheHits_++;
     (void)modelPath;
     return true;
+}
+
+void PromptCache::invalidate()
+{
+    lastPrompt_.clear();
+    lastTokens_.clear();
+    cacheHits_ = 0;
 }
 
 } // namespace flowdictate::core

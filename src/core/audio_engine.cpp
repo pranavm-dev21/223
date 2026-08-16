@@ -32,6 +32,7 @@ AudioEngine::AudioEngine(uint32_t sampleRate, uint32_t channels, uint32_t captur
       captureFrames_(sampleRate * captureSeconds),
       ringBufferSeconds_(ringBufferSeconds),
       ringCapacityFrames_(nextPowerOfTwo(sampleRate * ringBufferSeconds)),
+      maxRecordingFrames_(sampleRate * kMaxRecordingSeconds),
       ringBuffer_(std::make_unique<float[]>(ringCapacityFrames_ * channels_))
 {
     if (sampleRate_ == 0 || channels_ == 0) {
@@ -159,6 +160,12 @@ void AudioEngine::processCapturedAudio(const float* input, uint32_t frames)
         ringBuffer_[base] = input[i * channels_];
     }
 
+    const uint32_t totalBuffered = availableFrames();
+    if (totalBuffered > maxRecordingFrames_) {
+        const uint32_t dropCount = totalBuffered - maxRecordingFrames_;
+        readIndex_.store((readIndex_.load(std::memory_order_relaxed) + dropCount) % capacity, std::memory_order_release);
+    }
+
     writeIndex_.store(nextWrite, std::memory_order_release);
 
     double sumSquares = 0.0;
@@ -172,11 +179,7 @@ void AudioEngine::processCapturedAudio(const float* input, uint32_t frames)
     rms_.store(currentRms, std::memory_order_release);
 
     if (onAudioData_) {
-        std::vector<float> frameBuffer(frames);
-        for (uint32_t i = 0; i < frames; ++i) {
-            frameBuffer[i] = input[i * channels_];
-        }
-        onAudioData_(frameBuffer.data(), frames);
+        onAudioData_(const_cast<float*>(input), frames);
     }
 }
 

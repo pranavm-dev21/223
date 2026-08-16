@@ -16,6 +16,7 @@ public:
     static constexpr uint32_t kDefaultChannels = 1;
     static constexpr uint32_t kDefaultCaptureSeconds = 5;
     static constexpr uint32_t kDefaultRingBufferSeconds = 10;
+    static constexpr uint32_t kMaxRecordingSeconds = 120;
 
     using AudioCallback = std::function<void(float* buffer, uint32_t frames)>;
 
@@ -44,6 +45,7 @@ private:
     uint32_t captureFrames_;
     uint32_t ringCapacityFrames_;
     uint32_t ringBufferSeconds_;
+    uint32_t maxRecordingFrames_;
 
     ma_device device_{};
     ma_device_config deviceConfig_{};

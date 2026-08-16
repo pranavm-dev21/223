@@ -9,6 +9,7 @@ class PromptCache {
 public:
     void cachePrompt(const std::string& prompt, const std::vector<int>& tokens);
     bool tryReusePrefix(const std::string& newPrompt, std::vector<int>& outTokens, const std::string& modelPath);
+    void invalidate();
     int getCacheHits() const noexcept { return cacheHits_; }
 
 private:
