@@ -1,111 +1,68 @@
-# Build and generated output
+```
+# Compiled and build artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.exe
+*.out
 build/
-build-*/
-cmake-build-*/
-out/
-install/
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-*.cmake
-compile_commands.json
-*.ninja*
-*.sln
-*.vcxproj
-*.vcxproj.filters
-*.vcxproj.user
-*.xcodeproj/
-*.xcworkspace/
+dist/
+target/
 
-# IDE/editor files
+# Dependencies
+node_modules/
+venv/
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.coverage
+coverage/
+htmlcov/
+
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+*.env.*
+
+# Editors
 .vscode/
 .idea/
-*.code-workspace
-*.user
-*.suo
-*.swp
-*.tmp
-*.orig
 
-# Dependency managers and vendored artifacts
-vcpkg_installed/
-.vcpkg/
-third_party/*
-!third_party/.gitkeep
-!third_party/whisper.cpp
-!third_party/llama.cpp
-
-# Local model and runtime data
-models/*
-!models/.gitkeep
-*.bin
-*.gguf
-*.ggml
-*.safetensors
-*.onnx
-
-# Generated binaries and release artifacts
-auto-generated/
-*.exe
-*.dll
-*.so
-*.dylib
-*.app
-*.msi
-*.zip
-*.tar.gz
-*.pdb
-*.lib
-*.exp
-
-data/*
-!data/.gitkeep
-
-# Databases / user state
-*.db
-*.db-journal
-*.sqlite
-*.sqlite3
-
-# Logs, traces, and cache
-*.log
-*.log.*
-*.tmp
-*.cache
-*.pid
-*.lock
-
-# OS-specific junk
+# System files
 .DS_Store
 Thumbs.db
-Desktop.ini
 
-# Secrets and local environment files
-.env
-.env.*
-*.env
-*.pem
-*.key
-*.crt
-*.pfx
-*.p12
-*.token
-secret*
-credentials*
-
-# Local toolchain and machine-specific paths
-Qt6_DIR
-CMAKE_PREFIX_PATH
-.vcpkg-root
-
-# Generated Qt/QML resources if created locally
-*.qmlc
-*.jsc
-qmlcache/
-
-# Temporary archives and scratch files
-*.bak
-*.old
-*.rej
-*.partial
+# Compressed files
+*.zip
+*.gz
+*.tar
+*.tgz
+*.bz2
+*.xz
+*.7z
+*.rar
+*.zst
+*.lz4
+*.lzh
+*.cab
+*.arj
+*.rpm
+*.deb
+*.Z
+*.lz
+*.lzo
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.tar.zst
+```

@@ -14,10 +14,20 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Quick Qml QuickControls2)
 find_package(SQLite3 REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(spdlog REQUIRED)
-find_package(miniaudio CONFIG REQUIRED)
+# miniaudio is handled below as a header-only library
+# find_package(miniaudio CONFIG REQUIRED)
 find_package(Threads REQUIRED)
 
 set(THIRD_PARTY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
+
+# miniaudio is a single-header library; include it directly
+if(EXISTS "${THIRD_PARTY_DIR}/miniaudio/miniaudio.h")
+    message(STATUS "Found miniaudio in third_party")
+    add_library(miniaudio INTERFACE)
+    target_include_directories(miniaudio INTERFACE "${THIRD_PARTY_DIR}/miniaudio")
+else()
+    message(WARNING "miniaudio not found. Clone it into third_party/miniaudio")
+endif()
 
 if(EXISTS "${THIRD_PARTY_DIR}/whisper.cpp/CMakeLists.txt")
     add_subdirectory("${THIRD_PARTY_DIR}/whisper.cpp" "${CMAKE_CURRENT_BINARY_DIR}/whisper.cpp")
